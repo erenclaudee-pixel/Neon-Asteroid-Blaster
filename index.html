@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0a1a" />
+  <meta name="description" content="Neon Asteroid Blaster – A neon-styled space shooter PWA with offline support and push notifications." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Asteroid Blaster" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Neon Asteroid Blaster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Offline Banner -->
+  <div id="offline-banner">⚠️ You are offline – Game still works!</div>
+
+  <!-- Install Button -->
+  <button id="install-btn" aria-label="Install App">📲 Install App</button>
+
+  <!-- Notification Button -->
+  <button id="notify-btn" aria-label="Enable Notifications">🔔 Enable Notifications</button>
+
+  <!-- Screens -->
+  <div id="app">
+
+    <!-- MENU SCREEN -->
+    <div id="menu-screen" class="screen active">
+      <div class="stars-bg" id="menu-stars"></div>
+      <div class="menu-content">
+        <div class="logo-container">
+          <div class="logo-icon">🚀</div>
+          <h1 class="game-title">NEON ASTEROID<br/><span class="title-accent">BLASTER</span></h1>
+          <p class="game-subtitle">Mobile PWA Edition</p>
+        </div>
+
+        <!-- Login / Register Form -->
+        <div id="auth-panel" class="card">
+          <div class="tab-row">
+            <button class="tab-btn active" id="tab-login" onclick="showTab('login')">Login</button>
+            <button class="tab-btn" id="tab-register" onclick="showTab('register')">Register</button>
+          </div>
+
+          <!-- Login -->
+          <div id="login-form">
+            <input type="text" id="login-username" placeholder="Username" class="input-field" autocomplete="username" />
+            <input type="password" id="login-password" placeholder="Password" class="input-field" autocomplete="current-password" />
+            <button class="btn-primary" onclick="login()">🚀 LAUNCH</button>
+            <p class="form-hint">New? Switch to Register above.</p>
+          </div>
+
+          <!-- Register -->
+          <div id="register-form" style="display:none;">
+            <input type="text" id="reg-username" placeholder="Choose Username" class="input-field" autocomplete="username" />
+            <input type="password" id="reg-password" placeholder="Choose Password" class="input-field" autocomplete="new-password" />
+            <button class="btn-primary" onclick="register()">✨ CREATE ACCOUNT</button>
+          </div>
+
+          <div id="auth-message" class="auth-message"></div>
+        </div>
+
+        <div class="highscore-preview" id="highscore-preview"></div>
+      </div>
+    </div>
+
+    <!-- STAGE SELECT SCREEN -->
+    <div id="stage-screen" class="screen">
+      <div class="stars-bg"></div>
+      <div class="stage-content">
+        <div class="screen-header">
+          <h2 class="screen-title">SELECT STAGE</h2>
+          <div id="player-info-bar">
+            <span id="player-name-display"></span>
+            <span id="player-score-display"></span>
+            <button class="btn-small" onclick="logout()">Logout</button>
+          </div>
+        </div>
+        <div id="stages-grid" class="stages-grid"></div>
+      </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="screen">
+      <div id="game-hud">
+        <div class="hud-left">
+          <div class="hud-label">SCORE</div>
+          <div class="hud-value" id="hud-score">0</div>
+        </div>
+        <div class="hud-center">
+          <div class="hud-label">STAGE</div>
+          <div class="hud-value" id="hud-stage">1</div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-label">LIVES</div>
+          <div class="hud-value" id="hud-lives">❤️❤️❤️</div>
+        </div>
+      </div>
+      <canvas id="game-canvas"></canvas>
+      <div id="mobile-controls">
+        <div class="ctrl-row">
+          <button class="ctrl-btn" id="btn-up" ontouchstart="keyState['ArrowUp']=true" ontouchend="keyState['ArrowUp']=false" onmousedown="keyState['ArrowUp']=true" onmouseup="keyState['ArrowUp']=false">▲</button>
+        </div>
+        <div class="ctrl-row">
+          <button class="ctrl-btn" id="btn-left" ontouchstart="keyState['ArrowLeft']=true" ontouchend="keyState['ArrowLeft']=false" onmousedown="keyState['ArrowLeft']=true" onmouseup="keyState['ArrowLeft']=false">◀</button>
+          <button class="ctrl-btn fire-btn" id="btn-fire" ontouchstart="keyState[' ']=true" ontouchend="keyState[' ']=false" onmousedown="keyState[' ']=true" onmouseup="keyState[' ']=false">🔥</button>
+          <button class="ctrl-btn" id="btn-right" ontouchstart="keyState['ArrowRight']=true" ontouchend="keyState['ArrowRight']=false" onmousedown="keyState['ArrowRight']=true" onmouseup="keyState['ArrowRight']=false">▶</button>
+        </div>
+        <div class="ctrl-row">
+          <button class="ctrl-btn" id="btn-down" ontouchstart="keyState['ArrowDown']=true" ontouchend="keyState['ArrowDown']=false" onmousedown="keyState['ArrowDown']=true" onmouseup="keyState['ArrowDown']=false">▼</button>
+        </div>
+      </div>
+      <button id="pause-btn" onclick="togglePause()">⏸</button>
+    </div>
+
+    <!-- GAME OVER / WIN SCREEN -->
+    <div id="result-screen" class="screen">
+      <div class="stars-bg"></div>
+      <div class="result-content card">
+        <div id="result-icon">💥</div>
+        <h2 id="result-title">GAME OVER</h2>
+        <p id="result-message"></p>
+        <div class="result-stats">
+          <div class="stat-item"><span>SCORE</span><strong id="res-score">0</strong></div>
+          <div class="stat-item"><span>STAGE</span><strong id="res-stage">1</strong></div>
+          <div class="stat-item"><span>BEST</span><strong id="res-best">0</strong></div>
+        </div>
+        <button class="btn-primary" onclick="goToStages()">🎮 PLAY AGAIN</button>
+        <button class="btn-secondary" onclick="logout()">🏠 MAIN MENU</button>
+      </div>
+    </div>
+
+  </div><!-- #app -->
+
+  <script src="game.js"></script>
+</body>
+</html>
